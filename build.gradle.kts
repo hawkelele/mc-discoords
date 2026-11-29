@@ -1,6 +1,8 @@
 plugins {
     // Applies the correct loom variant based on the Minecraft version
     id("dev.kikugie.loom-back-compat")
+    id("com.modrinth.minotaur")
+    id("net.darkhax.curseforgegradle")
 }
 
 // DO NOT set group = ...!
@@ -11,6 +13,9 @@ val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
     else -> JavaVersion.VERSION_21
 }
+
+// Every Minecraft version the jar is uploaded for, e.g. [26.1, 26.1.1, 26.1.2]
+val mcReleases: List<String> = sc.properties.rawOrNull("mod", "mc_releases")?.asList().orEmpty().map { it.toString() }
 
 // Libraries that aren't provided by the game, bundled inside the mod jar along with their dependencies
 val bundled: Configuration by configurations.creating
@@ -110,4 +115,40 @@ tasks {
         from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
     }
+}
+
+// Publishing, run by the release workflow (.github/workflows/release.yml)
+val releaseNotes = rootProject.file("release-notes.md")
+val changelogText = if (releaseNotes.exists()) releaseNotes.readText() else ""
+val modName = property("mod.name") as String
+val modrinthProjectId = property("publish.modrinth") as String
+val curseforgeProjectId = property("publish.curseforge") as String
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = modrinthProjectId
+    versionNumber = version.toString()
+    versionName = "$modName $version"
+    versionType = "release"
+    uploadFile.set(loomx.modJar)
+    gameVersions.set(mcReleases)
+    loaders.set(listOf("fabric"))
+    changelog = changelogText
+    dependencies {
+        required.project("fabric-api")
+    }
+}
+
+tasks.register<net.darkhax.curseforgegradle.TaskPublishCurseForge>("curseforge") {
+    apiToken = System.getenv("CURSEFORGE_TOKEN")
+    val mainFile = upload(curseforgeProjectId, loomx.modJar)
+    mainFile.displayName = "$modName $version"
+    mainFile.releaseType = "release"
+    mainFile.changelog = changelogText
+    mainFile.changelogType = "markdown"
+    mainFile.addModLoader("Fabric")
+    mcReleases.forEach { mainFile.addGameVersion(it) }
+    mainFile.addJavaVersion("Java ${requiredJava.majorVersion}")
+    mainFile.addEnvironment("Server")
+    mainFile.addRequirement("fabric-api")
 }

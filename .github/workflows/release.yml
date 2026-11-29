@@ -1,4 +1,7 @@
-# Builds the mod for every Minecraft version and publishes the jars as a GitHub release.
+# Builds the mod for every Minecraft version and publishes the jars as a GitHub release,
+# then uploads each jar to Modrinth and CurseForge, tagged with its `mod.mc_releases`.
+# Needs the MODRINTH_TOKEN and CURSEFORGE_TOKEN secrets, and the project ids in
+# `publish.modrinth` and `publish.curseforge` in stonecutter.properties.toml.
 # Triggered by pushing a tag matching the mod version, e.g. `git tag 1.1.0 && git push origin 1.1.0`.
 # The release notes are the `## <tag>` section of CHANGELOG.md.
 
@@ -61,3 +64,11 @@ jobs:
           fail_on_unmatched_files: true
           # Mod jars only, sources jars end with `-sources.jar`
           files: build/libs/${{ steps.version.outputs.version }}/discoords-*[0-9].jar
+      # Stonecutter runs these one version at a time, oldest first, so the newest uploads
+      # end up on top of the Modrinth and CurseForge file lists
+      - name: publish to modrinth and curseforge
+        # The publishing plugins don't support the configuration cache
+        run: ./gradlew modrinth curseforge --no-configuration-cache -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
