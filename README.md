@@ -94,4 +94,4 @@ The jars end up in `versions/<minecraft>/build/libs/`; `./gradlew buildAndCollec
 
 ## License
 
-CC0 1.0
+[MIT](LICENSE)
