@@ -5,8 +5,8 @@ mod.group = "net.hawkelele.discoords"
 mod.version = "1.2.1"
 
 # Publishing (used by the Modrinth/CurseForge tasks only)
-publish.modrinth = ""
-publish.curseforge = ""
+publish.modrinth = "dZUtw9sP"
+publish.curseforge = "1840940"
 
 deps.fabric_loader = "0.20.1"
 deps.jda = "6.2.0"
