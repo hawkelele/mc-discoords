@@ -2,7 +2,7 @@
 mod.id = "discoords"
 mod.name = "Discoords"
 mod.group = "net.hawkelele.discoords"
-mod.version = "1.2.1"
+mod.version = "1.2.2"
 
 # Publishing (used by the Modrinth/CurseForge tasks only)
 publish.modrinth = "dZUtw9sP"

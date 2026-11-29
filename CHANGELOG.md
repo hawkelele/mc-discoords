@@ -3,6 +3,11 @@
 Each section is named after the release tag it belongs to (`## <mod.version>`).
 The release workflow publishes the section matching the pushed tag as the GitHub release notes.
 
+## 1.2.2
+
+### Added
+- Released on Modrinth and CurseForge.
+
 ## 1.2.1
 
 ### Added
